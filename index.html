@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14634f">
+  <meta name="description" content="墨讀收錄 106 至 115 學年度學測英文作文題意、40 篇原創範文與大考中心佳作連結。點選藍色字詞學習詞性、中文解釋與英文例句。">
+  <title>墨讀｜學測英文寫作</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="reading.jpg">
+  <script defer src="library.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reading">跳至範文</a>
+  <header>
+    <div class="frame headerRow">
+      <a class="brand flex" href="#115-1" aria-label="墨讀首頁"><img src="mark.svg" width="42" height="42" alt=""><strong>墨讀</strong><span>學測英文寫作</span></a>
+      <nav class="flex" aria-label="主要選單">
+        <button data-act="home" class="current" aria-current="page"><i data-ico="book"></i>歷屆作文</button>
+        <button data-act="favorites"><i data-ico="bookmark"></i>我的收藏</button>
+        <button data-act="notebook"><i data-ico="cards"></i>單字本</button>
+      </nav>
+      <div class="utilities flex">
+        <button class="icon" aria-label="搜尋範文或詞彙" title="搜尋範文或詞彙" data-act="search"><i data-ico="search"></i></button>
+        <span class="divider"></span>
+        <button class="icon" aria-label="切換深色模式" title="切換深色模式" data-act="theme"></button>
+      </div>
+    </div>
+  </header>
+  <main class="frame">
+    <aside>
+      <div class="yearPanel surface">
+        <h2 class="flex"><i data-ico="calendar"></i>選擇年度</h2>
+        <div id="years" aria-label="歷屆學年度"></div>
+      </div>
+      <label class="compactYear"><i data-ico="calendar"></i><select id="year" aria-label="選擇年度"></select><i data-ico="down"></i></label>
+    </aside>
+    <div class="column">
+      <section id="topic" aria-labelledby="promptTitle"></section>
+      <section id="reading" class="surface" tabindex="-1" aria-label="原創範文"></section>
+      <section id="glossary" class="surface" aria-labelledby="glossTitle"></section>
+      <section id="practice" class="surface" aria-labelledby="practiceTitle"></section>
+      <footer>題意依大考中心歷屆試題整理。站內範文與例句為原創教學示例，考生原卷請見各年度「官方佳作」。</footer>
+    </div>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="panelHead flex"><h2 id="panelTitle"></h2><button data-act="close" class="icon" aria-label="關閉"><i data-ico="close"></i></button></div>
+    <div id="panelBody"></div>
+  </dialog>
+  <div class="toast" role="status"></div>
+  <noscript>請啟用 JavaScript 以載入十個年度的作文與詞彙。</noscript>
+</body>
+</html>
