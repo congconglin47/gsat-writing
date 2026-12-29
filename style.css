@@ -110,6 +110,7 @@ article,#glossary,#practice{padding:30px 4.6% 34px}
 .wordLine strong{font:700 1.34rem var(--body);color:var(--blue)}
 .wordLine em{font-size:.875rem;font-style:normal;background:var(--soft);padding:1px 8px;color:var(--muted);border-radius:5px}
 .wordRow p,.sample p{font:1.17rem/1.6 var(--body);margin-top:7px}
+.usage{color:var(--blue);font-weight:600}
 .wordBtn{border:1px solid var(--line);width:33px;height:33px;color:var(--green)}
 .wordBtn[aria-pressed=true],.addBtn[aria-pressed=true]{background:var(--mint);border-color:var(--line);color:var(--green)}
 .source{margin-top:8px}
@@ -259,3 +260,52 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-height:660px){aside{position:static}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* Handwritten papers and vocabulary practice */
+.bannerBtns .switchMode{color:#155944;border-color:#b9d7c9;background:#fffffff2}
+.switchMode span{font-variant-numeric:tabular-nums;font-size:.88em}
+.bannerBtns .switchMode:not(:disabled):hover{background:#f5fff9;color:#094c39;border-color:#78a993}
+.tabs.guideTabs{gap:7px;min-height:61px}
+.guideTabs button{width:36px;height:36px;padding:0;border-radius:9px}
+.guideTabs button:not(:disabled):hover{background:var(--mint)}
+.guideTabs button:disabled{opacity:.35}
+.prev svg{transform:rotate(180deg)}
+.guidePicker{position:relative;padding:6px 14px;color:var(--green);font-weight:700;background:var(--mint);border-radius:9px}
+.guidePicker small{font-weight:500;margin-left:4px}
+.guidePicker select{position:absolute;inset:0;appearance:auto;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;background:var(--surface)}
+.guidePicker:focus-within{outline:2px solid var(--blue)}
+.guide .heading h2{font:700 clamp(1.4rem,2vw,1.84rem)/1.42 'Segoe UI','Microsoft JhengHei',sans-serif;letter-spacing:.01em}
+.guide .meta a,.credits{font-weight:600}
+.guideIntro{background:var(--pale);border-radius:11px;padding:14px 18px;line-height:1.85}
+.guideIntro strong{color:var(--gold);margin-right:12px;white-space:nowrap}
+.guide .essay{margin-bottom:20px}
+.sampleTitle,.originalHead,.scanNotice{font:normal .92rem/1.6 'Segoe UI','Microsoft JhengHei',sans-serif;color:var(--muted);margin:22px 0 9px}
+.sampleTitle span,.originalHead span{font-size:1rem;color:var(--green);font-weight:700}
+.sampleTitle span{border-right:1px solid var(--line);padding-right:12px}
+.credits,.storage,.fileRow p{font-size:.895rem;color:var(--muted)}
+.credits{color:var(--green)}
+#scanTools{border:1px dashed #8cb6a8;border-radius:12px;padding:15px 18px;margin:20px 0 14px;background:var(--soft)}
+.fileRow h3{font-size:1rem;color:var(--green);margin-bottom:4px}
+.fileRow p{line-height:1.7}
+.storage{font-size:.825rem;margin-top:5px;flex-wrap:wrap;gap:5px 12px}
+.storage button,.originalHead button{margin:0;font-size:inherit}
+.paperView{overflow:auto;border:1px solid var(--line);border-radius:10px;background:white}
+.facsimile{position:relative;width:calc(100% * var(--zoom,1));margin:auto}
+.enlarged .facsimile{width:180%}
+.facsimile img,.facsimile canvas{display:block;width:100%;height:auto}
+.facsimile .region{display:block;position:absolute;background:#1783ff30;border-bottom:2px solid #146bdf;box-shadow:0 0 0 1px #146bdf40;min-height:10px}
+.facsimile .region:not(:disabled):hover,.region:focus-visible{background:#0e80ff50;outline:2px solid #146bdf}
+.plain .region{display:none}
+#original.enlarged .paperView{max-height:80vh}
+@media(max-width:660px){
+  .tabs.guideTabs{min-height:54px}
+  .guideTabs button{height:38px}
+  .guideIntro{font-size:.94rem;padding:12px 14px}
+  .guide .meta b{display:none}
+  .guide .meta{column-gap:14px;row-gap:3px}
+  .fileRow{align-items:flex-start;flex-wrap:wrap}
+  #scanTools{padding:13px 14px}
+  .storage{margin-top:10px}
+  .sampleTitle,.originalHead{margin-top:17px}
+  .enlarged .facsimile{width:235%}
+}
+@media(max-width:410px){.switchMode svg{display:none}}

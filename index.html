@@ -4,16 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#14634f">
-  <meta name="description" content="墨讀收錄 106 至 115 學年度學測英文作文題意、40 篇原創範文與大考中心佳作連結。點選藍色字詞學習詞性、中文解釋與英文例句。">
+  <meta name="description" content="106 至 115 學年度學測英文作文，108 篇大考中心佳作導讀與 40 篇原創範文。匯入手寫原卷，點選藍字學習詞性、中文解釋與英文例句。">
   <title>墨讀｜學測英文寫作</title>
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="preload" as="image" href="reading.jpg">
   <script defer src="library.js"></script>
+  <script defer src="official.js"></script>
+  <script defer src="reader.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#reading">跳至範文</a>
+  <a class="skip" href="#reading">跳至文章</a>
   <header>
     <div class="frame headerRow">
       <a class="brand flex" href="#115-1" aria-label="墨讀首頁"><img src="mark.svg" width="42" height="42" alt=""><strong>墨讀</strong><span>學測英文寫作</span></a>
@@ -42,7 +44,7 @@
       <section id="reading" class="surface" tabindex="-1" aria-label="原創範文"></section>
       <section id="glossary" class="surface" aria-labelledby="glossTitle"></section>
       <section id="practice" class="surface" aria-labelledby="practiceTitle"></section>
-      <footer>題意依大考中心歷屆試題整理。站內範文與例句為原創教學示例，考生原卷請見各年度「官方佳作」。</footer>
+      <footer>收錄 106 至 115 學年度的 40 篇原創範文與 108 篇佳作導讀。考生原卷由大考中心公布，標題、導讀、仿寫短文與例句由墨讀編寫。收藏、練習與匯入的原卷只保留在本機。</footer>
     </div>
   </main>
   <dialog id="panel" aria-labelledby="panelTitle">
@@ -50,6 +52,7 @@
     <div id="panelBody"></div>
   </dialog>
   <div class="toast" role="status"></div>
+  <input hidden id="pickScans" type="file" multiple accept=".pdf,.jpg,.jpeg">
   <noscript>請啟用 JavaScript 以載入十個年度的作文與詞彙。</noscript>
 </body>
 </html>

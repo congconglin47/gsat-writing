@@ -48,7 +48,14 @@ function save(k,v) {
 }
 let dark=read('dark',false), marked=read('marked',true), size=read('size',1);
 const favorites = new Set(read('favorites',[])), saved = new Set(read('words',[]));
-const pages = library.flatMap(y=>y.essays.map((e,i)=>({y,e,i,key:`${y.year}-${i+1}`})));
+const pages = library.flatMap(y=>[
+  ...y.essays.map((e,i)=>({y,e,i,key:`${y.year}-${i+1}`})),
+  ...Array.from({length:y.num},(_,i)=>{
+    const id=y.year+'-'+String(i+1).padStart(2,'0');
+    const record=official[id];
+    return {y,i,id,key:`${y.year}-a${i+1}`,e:{...record,style:'佳作導讀 第 '+(i+1)+' 篇',p:record.mini,q:''}};
+  })
+]);
 const terms = new Map(pages.flatMap(p=>p.e.words.map((w,i)=>[`${p.key}-${i}`,{...p,w,i}])));
 let page, mode;
 function applyTheme() {
@@ -59,8 +66,8 @@ function applyTheme() {
   b.setAttribute('aria-label',b.title);
 }
 $('#year').innerHTML=library.map(y=>`<option value="${y.year}">${y.year} 學年度（${y.year+1911}）</option>`).join('');
-function renderTopic(y) {
-  $('#years').innerHTML=library.map(t=>`<button data-go="${t.year}-1" title="${t.topic}" ${y===t?'aria-current="true"':''}><strong>${t.year} 學年度</strong><small>${t.year+1911}</small>${icon('next',16)}</button>`).join('');
+function renderTopic(y,guide) {
+  $('#years').innerHTML=library.map(t=>`<button data-go="${t.year}-${guide?'a1':'1'}" title="${t.topic}" ${y===t?'aria-current="true"':''}><strong>${t.year} 學年度</strong><small>${t.year+1911}</small>${icon('next',16)}</button>`).join('');
   $('#year').value=y.year;
   const source=`https://www.ceec.edu.tw/xmdoc/cont?sid=${y.sid}&amp;xsmsid=0J071624926253508127`;
   const pdf=encodeURI('https://www.ceec.edu.tw/files/file_pool/1/'+y.pdf)+'#page='+(y.year>=111?12:8);
@@ -70,7 +77,7 @@ function renderTopic(y) {
       <h1 id="promptTitle">${y.topic}</h1>
       <div class="bannerBtns flex">
         <button data-act="prompt" aria-expanded="false" aria-controls="prompt">${icon('file',17)}題目說明 ${icon('down',16)}</button>
-        <a href="${source}" target="_blank" rel="noopener noreferrer" title="大考中心 ${y.year} 學年度佳作與評分說明">${icon('award',18)}官方佳作 ${icon('external',15)}</a>
+        <button class="switchMode" data-go="${y.year}-${guide?'1':'a1'}">${icon(guide?'book':'award',18)}${guide?'原創範文':'佳作導讀'} <span>${guide?y.essays.length:y.num} 篇</span>${icon('next',14)}</button>
       </div>
     </div>
     <div id="prompt" class="surface" hidden>
@@ -89,22 +96,24 @@ function renderReading() {
     const token=`<button class="term" data-term="${key}-${n++}" aria-haspopup="dialog">${term}</button>`;
     return end?`<span class="joined">${token}${end}</span>`:token;
   });
+  paper.setAttribute('aria-label',page.id?'大考中心佳作導讀':'原創範文');
   paper.innerHTML=`<div class="tools flex spread">
-    <div class="tabs flex" role="group" aria-label="切換範文">${y.essays.map((o,j)=>`<button data-go="${y.year}-${j+1}" title="${o.title} · ${o.style}" aria-pressed="${j===i}">範文${label[j]}</button>`).join('')}</div>
+    ${page.id?guideTabs(page):`<div class="tabs flex" role="group" aria-label="切換範文">${y.essays.map((o,j)=>`<button data-go="${y.year}-${j+1}" title="${o.title} · ${o.style}" aria-pressed="${j===i}">範文${label[j]}</button>`).join('')}</div>`}
     <div class="options flex">
       <button data-act="mark" role="switch" aria-checked="${marked}">生字標註<span class="toggle"></span></button>
       <span class="divider"></span>
       <button class="icon sizeBtn" title="調整字體大小" aria-label="調整字體大小" data-act="size" aria-expanded="false">Aa</button>
       <div class="sizes" hidden>${['小','中','大','特大'].map((t,j)=>`<button data-size="${j}" aria-pressed="${size===j}">${t}</button>`).join('')}</div>
     </div></div>
-    <article>
+    ${page.id?guideArticle(page):`<article>
       <div class="heading flex spread"><h2 lang="en">${e.title}</h2><button class="icon star" data-act="favorite"></button></div>
       <div class="meta flex">
         <span>${icon('edit',16)}原創・${e.style}</span><b></b><span>${icon('file',16)}${count(e.p+' '+e.q)} words</span><b></b><span>${icon('book',16)}${e.words.length} 個重點詞彙</span>
       </div>
       <div class="essay" lang="en"><p>${annotate(e.p)}</p><p>${annotate(e.q)}</p></div>
       <div class="tip"><h3 class="flex">${icon('light',19)}仿寫提示</h3><p>${e.tip}</p></div>
-    </article>`;
+    </article>`}`;
+  if(page.id) initGuide(page);
   setFont();setMarked();setStar();
   $('#glossary').innerHTML=`<div class="flex sectionTitle"><h2 id="glossTitle" class="flex">${icon('book',23)}重點單字與片語</h2><small>${e.words.length} 個</small></div>`+e.words.map((w,j)=>wordRow(`${key}-${j}`)).join('');
   renderPractice();
@@ -112,12 +121,13 @@ function renderReading() {
 function setStar() {
   const b=$('.star'),active=favorites.has(page.key);
   b.setAttribute('aria-pressed',active);
-  b.title=active?'取消收藏':'收藏範文';
+  b.title=active?'取消收藏':'收藏文章';
   b.setAttribute('aria-label',b.title);
   b.innerHTML=icon('bookmark',23);
 }
 function setFont() {
   $('.essay').style.fontSize=[1.125,1.3125,1.5,1.6875][size]+'rem';
+  if(page.id) $('.essay').style.setProperty('--zoom',[0.85,1,1.3,1.65][size]);
   document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===size));
 }
 function setMarked() {
@@ -131,11 +141,16 @@ function wordStar(id,full=false) {
   const title=active?'從單字本移除':text;
   return `<button class="${full?'addBtn':'icon wordBtn'}" data-save="${id}" aria-label="${title} ${terms.get(id).w[0]}" aria-pressed="${active}" title="${title}">${icon(active?'check':'plus',19)}${full?text:''}</button>`;
 }
+function exampleLine([term,,,sentence]) {
+  const i=sentence.toLowerCase().indexOf(term.toLowerCase());
+  if(i<0)return sentence;
+  return sentence.slice(0,i)+'<strong class="usage">'+sentence.slice(i,i+term.length)+'</strong>'+sentence.slice(i+term.length);
+}
 function wordRow(id,origin=false) {
   const {y,key,w}=terms.get(id);
   return `<div class="wordRow" id="${origin?'saved':'word'}-${id}"><div>
     <div class="wordLine flex"><strong lang="en">${w[0]}</strong><em>${w[1]}</em><span>${w[2]}</span></div>
-    <p lang="en">${w[3]}</p>
+    <p lang="en">${exampleLine(w)}</p>
     ${origin?`<button class="source" data-go="${key}" data-anchor="${id}">${y.year} 學年度 · ${terms.get(id).e.title}</button>`:''}
   </div>${wordStar(id)}</div>`;
 }
@@ -171,7 +186,7 @@ function openPanel(kind,title,body) {
 function explain(id) {
   const {w}=terms.get(id);
   openPanel('definition',w[0],`<div class="wordLine flex"><em>${w[1]}</em>${w[2]}</div>
-    <div class="sample"><p lang="en">${w[3]}</p></div>
+    <div class="sample"><p lang="en">${exampleLine(w)}</p></div>
     <div class="flex spread">${wordStar(id,true)}<button class="source" data-act="lookup" data-id="${id}">查看文末詞彙</button></div>`);
 }
 function result(p) {
@@ -190,10 +205,10 @@ function showResults() {
   const match=parts=>parts.join(' ').toLowerCase().replace(/[[\]]/g,'').includes(q);
   const notes=mode==='notebook';
   const ids=Array.from(saved).reverse().filter(id=>terms.has(id)&&match(terms.get(id).w));
-  const items=pages.filter(({y,e,key})=>(mode!=='favorites'||favorites.has(key))&&match([y.year,y.year+1911,y.topic,y.type,e.title,e.style,e.p,e.q,e.words.flat().join(' ')]));
+  const items=pages.filter(({y,e,key})=>(mode!=='favorites'||favorites.has(key))&&match([y.year,y.year+1911,y.topic,y.type,e.title,e.style,e.p,e.q,e.tip,key.includes('-a')?'大考中心 官方佳作':'原創範文',e.words.flat().join(' ')]));
   const num=notes?ids.length:items.length;
-  $('#hits').textContent=notes?`共 ${num} 則詞彙 · 儲存於此瀏覽器`:`共 ${num} 篇原創範文`;
-  const empty=q?'找不到符合的內容，試試其他關鍵字。':notes?'點選文中的藍色詞彙，再按「加入單字本」即可在此複習。':'按一下英文標題旁的書籤，就可以在這裡繼續閱讀。';
+  $('#hits').textContent=notes?`共 ${num} 則詞彙 · 儲存於此瀏覽器`:`共 ${num} 篇 · 原創範文 ${items.filter(p=>!p.id).length} 篇 · 佳作導讀 ${items.filter(p=>p.id).length} 篇`;
+  const empty=q?'找不到符合的內容，試試其他關鍵字。':notes?'點選文中的藍色詞彙，再按「加入單字本」即可在此複習。':'按一下文章標題旁的書籤，就可以在這裡繼續閱讀。';
   $('#results').innerHTML=num?(notes?ids.map(id=>wordRow(id,true)).join(''):items.map(result).join('')):`<div class="empty">${icon(notes?'cards':'bookmark',38)}<p>${empty}</p></div>`;
 }
 function scrollToWord(id) {
@@ -207,13 +222,14 @@ function navigate(key,anchor,addHistory=true,fromTabs=false) {
   const next=pages.find(p=>p.key===key) || pages[0];
   if(modal.open)modal.close();
   if(addHistory&&location.hash!=='#'+next.key)location.hash=next.key;
-  if(!page || next.y!==page.y)renderTopic(next.y);
+  if(!page || next.y!==page.y || !!next.id!==!!page.id)renderTopic(next.y,!!next.id);
+  clearPreview();
   page=next;
   renderReading();
   document.title=`${page.y.year} 學年度｜${page.e.title} · 墨讀學測英文寫作`;
   if(anchor)scrollToWord(anchor);
   else if(fromTabs){
-    $('.tabs [aria-pressed=true]').focus({preventScroll:true});
+    $('.tabs [aria-pressed=true],#guideSelect').focus({preventScroll:true});
     if($('#reading').getBoundingClientRect().top<0)$('#reading').scrollIntoView();
   }else window.scrollTo(0,0);
 }
@@ -221,7 +237,7 @@ window.addEventListener('hashchange',()=>{
   const key=location.hash.slice(1);
   if(key!=='reading'&&page.key!==key)navigate(key,null,false);
 });
-$('#year').onchange=ev=>navigate(ev.target.value+'-1');
+$('#year').onchange=ev=>navigate(ev.target.value+(page.id?'-a1':'-1'));
 function toggleSet(list,key,storageKey) {
   if(list.has(key))list.delete(key);else list.add(key);
   return save(storageKey,[...list]);
@@ -274,5 +290,4 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&!$('.sizes').hidden){sizeBox(false);$('.sizeBtn').focus()}
 });
 applyTheme();
-navigate(location.hash.slice(1),null,false);
-
+navigate(location.hash.slice(1)||(personal?'115-a1':'115-1'),null,false);
