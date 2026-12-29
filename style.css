@@ -70,6 +70,17 @@ h1{font-size:clamp(1.6rem,2.46vw,2.15rem);letter-spacing:.032em;font-weight:700;
 .require,.muted{color:var(--muted);font-size:.925rem;margin:8px 0 16px}
 #prompt p{display:flex;gap:14px;margin-bottom:12px}
 #prompt p b{white-space:nowrap}
+.questionArt{margin:0 0 19px}
+.questionArt>button{width:100%;background:white;border:1px solid var(--line);padding:8px;border-radius:10px;cursor:zoom-in}
+.questionArt img{display:block;width:100%;max-height:385px;object-fit:contain}
+.questionArt figcaption{font-size:.86rem;margin-top:7px;flex-wrap:wrap;gap:4px}
+#prompt .questionArt a{font-size:inherit;color:var(--muted);font-weight:400}
+.questionArt figcaption button{color:var(--green);font-weight:600;gap:5px;padding:3px 0}
+dialog.figure{width:min(1240px,96vw);max-height:95dvh}
+.artViewport{max-height:calc(95dvh - 140px);overflow:auto;border-radius:8px;background:white;margin-bottom:9px}
+.artViewport button,.artViewport img{display:block;width:100%;cursor:zoom-in}
+.artViewport [aria-pressed=true]{width:max(160%,860px)}
+.artViewport [aria-pressed=true] img{cursor:zoom-out}
 #reading{scroll-margin-top:20px;outline:none}
 .tools{padding:0 4.4%;border-bottom:1px solid var(--line);position:relative}
 .tabs{gap:30px}

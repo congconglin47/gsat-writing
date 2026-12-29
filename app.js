@@ -66,6 +66,16 @@ function applyTheme() {
   b.setAttribute('aria-label',b.title);
 }
 $('#year').innerHTML=library.map(y=>`<option value="${y.year}">${y.year} 學年度（${y.year+1911}）</option>`).join('');
+const questionArt = {
+  115:'公園裡有人抱狗、有人推著寵物或小孩，另兩張照片分別是父母照顧小孩和飼主餵狗。',
+  114:'左圖是室內排隊人潮，右圖是汽機車駕駛在大雨中前進。',
+  113:'三個困擾依序為初次失戀、在意他人看法與情緒起伏。',
+  112:'四個表情依序是開心大笑、生氣、笑到流淚和愛心眼。',
+  111:'公園 A 有滑梯及遊樂設施，公園 B 有草地、樹木與步道。',
+  110:'告示歡迎賞花拍照並提醒勿進入踩踏，畫面中有多名遊客走進花田。',
+  109:'週年慶新聞照片，左圖為開門後湧入的人潮，右圖為擁擠的購物現場。',
+  106:'連環圖前三格畫一家人開車出發、途中塞車、抵達後看見大批人潮，第四格為問號。'
+};
 function renderTopic(y,guide) {
   $('#years').innerHTML=library.map(t=>`<button data-go="${t.year}-${guide?'a1':'1'}" title="${t.topic}" ${y===t?'aria-current="true"':''}><strong>${t.year} 學年度</strong><small>${t.year+1911}</small>${icon('next',16)}</button>`).join('');
   $('#year').value=y.year;
@@ -83,6 +93,14 @@ function renderTopic(y,guide) {
     <div id="prompt" class="surface" hidden>
       <div class="flex spread"><h2>寫作任務</h2><a href="${pdf}" target="_blank" rel="noopener noreferrer">大考中心原題 ${icon('external',15)}</a></div>
       <div class="require">至少 120 個英文單字 · ${y.year===106?'段落不限':'分為兩段'} · 滿分 20 分</div>
+      ${questionArt[y.year]?`<figure class="questionArt">
+        <button data-act="figure" aria-haspopup="dialog" aria-label="放大 ${y.year} 學年度作文題圖">
+          <img src="figures/${y.year}.jpg" alt="${questionArt[y.year]}" loading="lazy">
+        </button>
+        <figcaption class="flex spread"><a href="${pdf}" target="_blank" rel="noopener noreferrer">題圖出處 · 大考中心 ${y.year} 學測英文試卷</a>
+          <button data-act="figure">${icon('search',15)}放大題圖</button>
+        </figcaption>
+      </figure>`:''}
       <p><b>${y.year===106?'情節':'第一段'}</b><span>${y.one}</span></p>
       <p><b>${y.year===106?'結局':'第二段'}</b><span>${y.two}</span></p>
       <a href="${source}" target="_blank" rel="noopener noreferrer">查看大考中心選出的 ${y.num} 篇考生佳作 ${icon('external',15)}</a>
@@ -273,6 +291,12 @@ document.addEventListener('click',async ev=>{
     case 'close': modal.close();break;
     case 'lookup': modal.close();scrollToWord(b.dataset.id);break;
     case 'home': window.scrollTo(0,0);break;
+    case 'figure':
+      openPanel('figure',page.y.year+' 學年度作文題圖',
+        `<div class="artViewport"><button data-act="zoomArt" aria-label="切換題圖大小" aria-pressed="false"><img src="figures/${page.y.year}.jpg" alt="${questionArt[page.y.year]}"></button></div>
+        <small>點圖切換大小，放大後可捲動查看細節。</small>`);
+      break;
+    case 'zoomArt': b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');break;
     case 'search':case 'favorites':case 'notebook':listPanel(act);break;
     case 'theme': dark=!dark;save('dark',dark);applyTheme();break;
     case 'prompt': $('#prompt').hidden=!$('#prompt').hidden;b.setAttribute('aria-expanded',!$('#prompt').hidden);break;
