@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{color-scheme:light;--bg:#f6f8f6;--surface:#fff;--ink:#21352f;--muted:#65736f;--green:#156850;--strong:#125b48;--mint:#eaf5f0;--line:#e1e8e4;--blue:#1e64c7;--soft:#f4f8f6;--shadow:0 3px 8px #193b2b03;--body:Georgia,'Times New Roman',serif;--gold:#9a6014;--pale:#fffaef}
+:root{color-scheme:light;--bg:#f6f8f6;--surface:#fff;--ink:#21352f;--muted:#65736f;--green:#156850;--strong:#125b48;--mint:#eaf5f0;--line:#e1e8e4;--blue:#1e64c7;--soft:#f4f8f6;--shadow:0 3px 8px #193b2b03;--body:'Segoe UI',system-ui,-apple-system,Arial,'Microsoft JhengHei',sans-serif;--gold:#9a6014;--pale:#fffaef}
 :root[data-theme=dark]{color-scheme:dark;--bg:#11221e;--surface:#1b302b;--ink:#edf7f4;--muted:#afc5bf;--green:#80dfbd;--strong:#a2eed2;--mint:#24463d;--line:#354c45;--blue:#8bbfff;--soft:#223c34;--gold:#f9ca83;--pale:#393426}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 'Segoe UI','PingFang TC','Microsoft JhengHei','Noto Sans TC',Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,textarea,input,select{font:inherit;color:inherit}
@@ -86,7 +86,7 @@ h1{font-size:clamp(1.6rem,2.46vw,2.15rem);letter-spacing:.032em;font-weight:700;
 [aria-checked=true] .toggle:after{transform:translateX(16px)}
 article,#glossary,#practice{padding:30px 4.6% 34px}
 .heading{align-items:flex-start}
-.heading h2{font:700 2.05rem/1.25 var(--body);letter-spacing:-.015em}
+.heading h2{font:650 1.94rem/1.3 var(--body);letter-spacing:-.015em}
 .star{margin-right:-7px;color:var(--muted)}
 .star[aria-pressed=true] svg{fill:var(--green);color:var(--green)}
 .meta{margin:11px 0 21px;gap:13px;flex-wrap:wrap}
@@ -95,7 +95,7 @@ article,#glossary,#practice{padding:30px 4.6% 34px}
 .essay{font:1.3125rem/1.88 var(--body);color:var(--ink);overflow-wrap:anywhere}
 .essay p+p{margin-top:1em}
 .joined{white-space:nowrap}
-.term{display:inline;vertical-align:baseline;color:var(--blue);font:inherit;text-decoration:underline dotted #689be4 1.35px;text-underline-offset:.22em;border-radius:3px;text-align:left}
+.term{display:inline;vertical-align:baseline;color:var(--blue);font:inherit;text-decoration:underline solid #689be466 1px;text-underline-offset:.22em;border-radius:3px;text-align:left}
 .term:not(:disabled):hover{color:var(--blue);background:#669cf21c}
 .plain .term{color:inherit;text-decoration:none;pointer-events:none}
 .tip{padding:18px 22px 19px;background:var(--pale);border-radius:12px;margin-top:30px;font-size:1rem}
@@ -107,9 +107,9 @@ article,#glossary,#practice{padding:30px 4.6% 34px}
 .wordRow:last-child{padding-bottom:0}
 .focusWord{background:var(--mint)}
 .wordLine{flex-wrap:wrap;gap:8px 12px}
-.wordLine strong{font:700 1.34rem var(--body);color:var(--blue)}
+.wordLine strong{font:600 1.25rem var(--body);color:var(--blue)}
 .wordLine em{font-size:.875rem;font-style:normal;background:var(--soft);padding:1px 8px;color:var(--muted);border-radius:5px}
-.wordRow p,.sample p{font:1.17rem/1.6 var(--body);margin-top:7px}
+.wordRow p,.sample p{font:1.08rem/1.7 var(--body);margin-top:7px}
 .usage{color:var(--blue);font-weight:600}
 .wordBtn{border:1px solid var(--line);width:33px;height:33px;color:var(--green)}
 .wordBtn[aria-pressed=true],.addBtn[aria-pressed=true]{background:var(--mint);border-color:var(--line);color:var(--green)}
