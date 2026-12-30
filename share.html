@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14634f">
+  <meta name="description" content="106 至 115 學年度共 108 篇大考中心英文作文佳作。瀏覽試題與 AI 寫作檢查，直接切換手寫原卷及打字稿，點選藍字學習詞彙。">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>墨讀｜學測英文佳作分享閱讀</title>
+  <style>
+    .opening{max-width:30rem;margin:12vh auto;padding:clamp(20px,5vw,38px)}
+    .opening h1{font-size:1.3rem;color:var(--strong)}
+    .opening p{margin:1em 0}
+    .opening .flex,.shareNote{flex-wrap:wrap}
+    .shareNote{margin:20px 0 6px;gap:4px 12px}
+    .shareNote button{color:var(--green);font-size:.925rem;font-weight:600}
+  </style>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="reading.jpg">
+  <script defer src="library.js"></script>
+  <script defer src="official.js"></script>
+  <script defer src="reader.js?v=share1"></script>
+  <script defer src="share.js"></script>
+</head>
+<body data-personal>
+  <div class="frame" id="opening">
+    <section class="opening surface" aria-labelledby="openTitle">
+      <h1 class="flex" id="openTitle"><img src="mark.svg" width="38" height="38" alt="">墨讀｜學測英文佳作</h1>
+      <p id="openStatus" role="status">正在開啟 106 至 115 學年度的 108 篇佳作…</p>
+      <div class="flex" id="openOptions" hidden>
+        <button class="smallBtn" id="retry">重新載入</button><a href="./">前往公開首頁</a>
+      </div>
+      <noscript>請啟用 JavaScript 後再開啟閱讀連結。</noscript>
+    </section>
+  </div>
+  <div id="reader" hidden>
+  <a class="skip" href="#reading">跳至文章</a>
+  <header>
+    <div class="frame headerRow">
+      <a class="brand flex" href="#115-a1" aria-label="墨讀首頁"><img src="mark.svg" width="42" height="42" alt=""><strong>墨讀</strong><span>學測英文寫作</span></a>
+      <nav class="flex" aria-label="主要選單">
+        <button data-act="home" class="current" aria-current="page"><i data-ico="book"></i>歷屆作文</button>
+        <button data-act="favorites"><i data-ico="bookmark"></i>我的收藏</button>
+        <button data-act="notebook"><i data-ico="cards"></i>單字本</button>
+      </nav>
+      <div class="utilities flex">
+        <button class="icon" aria-label="搜尋佳作或詞彙" title="搜尋佳作或詞彙" data-act="search"><i data-ico="search"></i></button>
+        <span class="divider"></span>
+        <button class="icon" aria-label="切換深色模式" title="切換深色模式" data-act="theme"></button>
+      </div>
+    </div>
+  </header>
+  <main class="frame">
+    <aside>
+      <div class="yearPanel surface">
+        <h2 class="flex"><i data-ico="calendar"></i>選擇年度</h2>
+        <div id="years" aria-label="歷屆學年度"></div>
+      </div>
+      <label class="compactYear"><i data-ico="calendar"></i><select id="year" aria-label="選擇年度"></select><i data-ico="down"></i></label>
+    </aside>
+    <div class="column">
+      <section id="topic" aria-labelledby="promptTitle"></section>
+      <section id="reading" class="surface" tabindex="-1" aria-label="考生佳作"></section>
+      <section id="review" class="surface" aria-labelledby="reviewTitle"></section>
+      <section id="glossary" class="surface" aria-labelledby="glossTitle"></section>
+      <section id="practice" class="surface" aria-labelledby="practiceTitle"></section>
+      <div class="shareNote flex spread"><small>僅供個人複習，請勿公開轉貼完整連結。</small><button id="copyLink">複製本篇閱讀連結</button></div>
+      <footer>106 至 115 學年度共 108 篇考生佳作。題圖與原卷出自大考中心，標題、導讀和例句由墨讀編寫。AI 建議僅供參考，評分請看大考中心說明。收藏、單字本與練習草稿只保留在目前的瀏覽器。</footer>
+    </div>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="panelHead flex"><h2 id="panelTitle"></h2><button data-act="close" class="icon" aria-label="關閉"><i data-ico="close"></i></button></div>
+    <div id="panelBody"></div>
+  </dialog>
+  <div class="toast" role="status"></div>
+  </div>
+</body>
+</html>

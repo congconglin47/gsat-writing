@@ -103,6 +103,7 @@ async function pdfCanvas(file,e,num){
   }
 }
 async function previewScan(p){
+  if(window.readingCollection && $('#original').hasChildNodes())return;
   clearPreview();
   const num=previewNumber;
   const {id,key,e,y,i}=p;
@@ -117,7 +118,11 @@ async function previewScan(p){
     let sheet;
     if(personal||record.kind==='jpg'){
       sheet=new Image();
-      sheet.src=personal?`原卷/${id}.jpg`:(activeImage=URL.createObjectURL(record.file));
+      if(window.readingCollection){
+        const scan=await window.readingCollection.scan(id);
+        if(num!==previewNumber)return;
+        sheet.src=activeImage=URL.createObjectURL(scan);
+      }else sheet.src=personal?`原卷/${id}.jpg`:(activeImage=URL.createObjectURL(record.file));
       await sheet.decode();
     }else sheet=await pdfCanvas(record.file,e,num);
     if(num!==previewNumber)return;
@@ -138,6 +143,11 @@ async function previewScan(p){
     };
   }catch{
     if(num!==previewNumber)return;
+    if(window.readingCollection){
+      holder.innerHTML='<p class="scanNotice" role="alert">無法載入原卷。請檢查網路，或點選上方「開啟原卷 PDF」。</p><button class="smallBtn">重新載入原卷</button>';
+      holder.querySelector('button').onclick=()=>{holder.replaceChildren();previewScan(p)};
+      return;
+    }
     holder.innerHTML='<p class="scanNotice">無法顯示原卷。請確認連線或本機檔案，也可點選上方「開啟原卷 PDF」。</p>';
   }
 }
@@ -190,6 +200,10 @@ function initGuide(p){
   showReview(p);
   $('[data-gloss]').onclick=ev=>{ev.preventDefault();$('#glossary').scrollIntoView()};
   $('[data-act=toReview]').onclick=()=>$('#review').scrollIntoView();
+  if(window.readingCollection){
+    $('#scanTools').remove();
+    return;
+  }
   previewScan(p);
   if(personal)return;
   document.querySelectorAll('[data-load-text]').forEach(b=>b.onclick=()=>$('#pickText').click());
@@ -294,6 +308,7 @@ function readingMode(p,kind){
   $('#typedView').hidden=!typed;
   $('#original').hidden=typed || !$('#original').childElementCount;
   $('#scanMissing').hidden=typed || !!$('#original').childElementCount;
+  if(!typed && window.readingCollection)previewScan(p);
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===kind));
 }
 function setupText(p){

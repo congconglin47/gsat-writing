@@ -219,10 +219,14 @@ function scrollToWord(id) {
   el.classList.add('focusWord');
   setTimeout(()=>el.classList.remove('focusWord'),2200);
 }
+const routePrefix=window.readingCollection?.prefix || '';
+function readingKey(){
+  return location.hash.slice(1+routePrefix.length) || '115-a1';
+}
 function navigate(key,anchor,addHistory=true,fromTabs=false) {
   const next=pages.find(p=>p.key===key) || pages.find(p=>p.key===key.replace(/-\d+$/,'-a1')) || pages[0];
   if(modal.open)modal.close();
-  if(addHistory&&location.hash!=='#'+next.key)location.hash=next.key;
+  if(addHistory&&location.hash!=='#'+routePrefix+next.key)location.hash=routePrefix+next.key;
   if(!page || next.y!==page.y)renderTopic(next.y);
   clearPreview();
   page=next;
@@ -235,7 +239,8 @@ function navigate(key,anchor,addHistory=true,fromTabs=false) {
   }else window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{
-  const key=location.hash.slice(1);
+  if(routePrefix && !location.hash.startsWith('#'+routePrefix))return location.reload();
+  const key=readingKey();
   if(key!=='reading'&&page.key!==key)navigate(key,null,false);
 });
 $('#year').onchange=ev=>navigate(ev.target.value+'-a1');
@@ -298,4 +303,4 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&!$('.sizes').hidden){sizeBox(false);$('.sizeBtn').focus()}
 });
 applyTheme();
-navigate(location.hash.slice(1)||'115-a1',null,false);
+navigate(readingKey(),null,false);
