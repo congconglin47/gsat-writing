@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#14634f">
-  <meta name="description" content="106 至 115 學年度學測英文作文，108 篇大考中心佳作導讀與 40 篇原創範文。匯入手寫原卷，點選藍字學習詞性、中文解釋與英文例句。">
+  <meta name="description" content="106 至 115 學年度共 108 篇大考中心英文作文佳作。瀏覽試題與 AI 寫作檢查，匯入手寫原卷與打字稿後，切換對照並點選藍字學習詞彙。">
   <title>墨讀｜學測英文寫作</title>
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="style.css">
@@ -18,14 +18,14 @@
   <a class="skip" href="#reading">跳至文章</a>
   <header>
     <div class="frame headerRow">
-      <a class="brand flex" href="#115-1" aria-label="墨讀首頁"><img src="mark.svg" width="42" height="42" alt=""><strong>墨讀</strong><span>學測英文寫作</span></a>
+      <a class="brand flex" href="#115-a1" aria-label="墨讀首頁"><img src="mark.svg" width="42" height="42" alt=""><strong>墨讀</strong><span>學測英文寫作</span></a>
       <nav class="flex" aria-label="主要選單">
         <button data-act="home" class="current" aria-current="page"><i data-ico="book"></i>歷屆作文</button>
         <button data-act="favorites"><i data-ico="bookmark"></i>我的收藏</button>
         <button data-act="notebook"><i data-ico="cards"></i>單字本</button>
       </nav>
       <div class="utilities flex">
-        <button class="icon" aria-label="搜尋範文或詞彙" title="搜尋範文或詞彙" data-act="search"><i data-ico="search"></i></button>
+        <button class="icon" aria-label="搜尋佳作或詞彙" title="搜尋佳作或詞彙" data-act="search"><i data-ico="search"></i></button>
         <span class="divider"></span>
         <button class="icon" aria-label="切換深色模式" title="切換深色模式" data-act="theme"></button>
       </div>
@@ -41,10 +41,11 @@
     </aside>
     <div class="column">
       <section id="topic" aria-labelledby="promptTitle"></section>
-      <section id="reading" class="surface" tabindex="-1" aria-label="原創範文"></section>
+      <section id="reading" class="surface" tabindex="-1" aria-label="考生佳作"></section>
+      <section id="review" class="surface" aria-labelledby="reviewTitle"></section>
       <section id="glossary" class="surface" aria-labelledby="glossTitle"></section>
       <section id="practice" class="surface" aria-labelledby="practiceTitle"></section>
-      <footer>收錄 106 至 115 學年度的 40 篇原創範文與 108 篇佳作導讀。考生原卷由大考中心公布，標題、導讀、仿寫短文與例句由墨讀編寫。收藏、練習與匯入的原卷只保留在本機。</footer>
+      <footer>106 至 115 學年度共 108 篇考生佳作。題圖與原卷出自大考中心，標題、導讀和例句由墨讀編寫。AI 建議僅供參考，評分請看大考中心說明。匯入的原卷、打字稿及個人練習只儲存在本機。</footer>
     </div>
   </main>
   <dialog id="panel" aria-labelledby="panelTitle">
@@ -53,6 +54,7 @@
   </dialog>
   <div class="toast" role="status"></div>
   <input hidden id="pickScans" type="file" multiple accept=".pdf,.jpg,.jpeg">
+  <input hidden id="pickText" type="file" accept=".json,application/json">
   <noscript>請啟用 JavaScript 以載入十個年度的作文與詞彙。</noscript>
 </body>
 </html>

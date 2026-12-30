@@ -21,8 +21,6 @@ function guideTabs({y,key,i}) {
   </div>`;
 }
 function guideArticle({e,key,i,y}) {
-  const passage=e.mini.replace(/\{(\d)\}/g,(_,n)=>
-    `<button class="term" data-term="${key}-${n-1}" aria-haspopup="dialog">${e.words[n-1][0]}</button>`);
   return `<article class="guide">
     <div class="heading flex spread"><h2>${e.title}</h2><button class="icon star" data-act="favorite"></button></div>
     <div class="meta flex">
@@ -30,19 +28,27 @@ function guideArticle({e,key,i,y}) {
       <a href="${e.pdf}" target="_blank" rel="noopener noreferrer">開啟原卷 PDF ${icon('external',14)}</a>
     </div>
     <div class="guideIntro"><strong>閱讀提示</strong>${e.tip}</div>
-    <div class="essay">
-      <div id="original" hidden></div>
-      <div class="sampleTitle flex"><span>詞彙仿寫</span>墨讀原創短文</div>
-      <p lang="en">${passage}</p>
-    </div>
-    <div id="scanTools" ${personal?'hidden':''}>
-      <div class="fileRow flex spread">
-        <div><h3 class="flex">${icon('file',17)}對照手寫原卷</h3>
-        <p id="scanStatus" role="status">從大考中心下載原卷後，可整批匯入並點選原卷上的藍色標註。</p></div>
-        <button id="import" class="smallBtn" ${importing?'disabled':''}>${icon('plus',17)}匯入原卷</button>
+    <div class="formatLine flex spread">
+      <div class="formatGroup flex" role="group" aria-label="閱讀版本">
+        <button data-view="typed">${icon('type',16)}打字版</button>
+        <button data-view="hand">${icon('file',16)}手寫原卷</button>
       </div>
-      <small class="storage flex"><span id="fileCount">檔案只留在這個瀏覽器</span><button class="source" id="forget" hidden>清除原卷</button></small>
+      <button class="source" data-act="toReview">${icon('light',17)}AI 寫作檢查 ${icon('down',15)}</button>
     </div>
+    <div class="essay">
+      <div id="typedView" lang="en" hidden><div class="needFile" lang="zh-Hant">請在此瀏覽器載入「官方佳作打字稿.json」，即可閱讀完整打字版。<button class="smallBtn" data-load-text>載入打字稿</button></div></div>
+      <div id="original" hidden></div>
+      <div id="scanMissing" class="needFile" hidden>點選上方「開啟原卷 PDF」閱讀原卷。也可以匯入檔案，在這裡直接點選藍色標註。<button class="smallBtn" data-load-scan>載入手寫原卷</button></div>
+    </div>
+    <div class="guideLinks flex"><a href="#glossary" data-gloss>單字與片語</a>${e.words.map((w,j)=>`<button lang="en" data-term="${key}-${j}" aria-haspopup="dialog">${w[0]}</button>`).join('')}</div>
+    <details id="scanTools" ${personal?'hidden':''}>
+      <summary>管理本機原卷與打字稿</summary>
+      <p class="muted" id="scanStatus" role="status">選取大考中心原始 PDF、本機閱讀版 JPG 或配套打字稿。只需匯入一次，換裝置或清除瀏覽器資料後需重新載入。</p>
+      <div class="fileRow flex"><button id="import" class="smallBtn" ${importing?'disabled':''}>${icon('plus',17)}匯入原卷</button>
+        <small id="fileCount"></small><button class="source" id="forget" hidden>清除原卷</button></div>
+      <div class="fileRow flex"><button class="smallBtn" data-load-text>${icon('plus',17)}匯入打字稿</button>
+        <small id="textStatus"></small><button class="source" id="forgetText" hidden>清除打字稿</button></div>
+    </details>
     <a class="credits" href="https://www.ceec.edu.tw/xmdoc/cont?sid=${y.sid}&amp;xsmsid=0J071624926253508127" target="_blank" rel="noopener noreferrer">大考中心 ${y.year} 學年度佳作與評語 ${icon('external',14)}</a>
   </article>`;
 }
@@ -103,8 +109,9 @@ async function previewScan(p){
   const holder=$('#original');
   const record=personal?null:sessionScans.get(id)||await storageCall('get',id).catch(()=>null);
   if(num!==previewNumber)return;
-  if(!record&&!personal){holder.hidden=true;holder.replaceChildren();return}
-  holder.hidden=false;
+  if(!record&&!personal){holder.hidden=true;holder.replaceChildren();$('#scanMissing').hidden=!$('#typedView').hidden;return}
+  $('#scanMissing').hidden=true;
+  holder.hidden=!$('#typedView').hidden;
   holder.innerHTML='<p class="scanNotice" role="status">正在開啟手寫原卷…</p>';
   try {
     let sheet;
@@ -164,11 +171,12 @@ async function importScans(files){
   }
   importing=false;
   const status=`已辨識 ${added.size} 篇佳作。`+(skipped?`${skipped} 份不符，請選擇大考中心原始 PDF 或本機閱讀版的 JPG。`:'');
-  if(!page.id)return notify(status);
+  save('viewMode','hand');
   if(added.size&&!added.has(page.id)){
     const first=pages.find(p=>added.has(p.id));
     navigate(first.key,null,true,true);
   }else if(added.size){
+    readingMode(page,'hand');
     previewScan(page);
     $('#reading').scrollIntoView({block:'start'});
   }
@@ -178,8 +186,14 @@ async function importScans(files){
 }
 function initGuide(p){
   $('#guideSelect').onchange=ev=>navigate(ev.target.value,null,true,true);
+  setupText(p);
+  showReview(p);
+  $('[data-gloss]').onclick=ev=>{ev.preventDefault();$('#glossary').scrollIntoView()};
+  $('[data-act=toReview]').onclick=()=>$('#review').scrollIntoView();
   previewScan(p);
   if(personal)return;
+  document.querySelectorAll('[data-load-text]').forEach(b=>b.onclick=()=>$('#pickText').click());
+  $('[data-load-scan]').onclick=()=>$('#pickScans').click();
   countScans();
   $('#import').onclick=()=>$('#pickScans').click();
   $('#pickScans').onchange=ev=>{
@@ -197,5 +211,133 @@ function initGuide(p){
       $('#scanStatus').textContent=success?'已清除匯入的原卷。':'已移除暫存原卷，無法確認瀏覽器儲存空間。';
       countScans();
     }
+  };
+}
+
+let transcripts;
+function showReview(p){
+  const review=$('#review');
+  const note=p.e.review;
+  review.hidden=!note;
+  $('[data-act=toReview]').hidden=!note;
+  if(!note){review.replaceChildren();return}
+  const [tag,from,to,why]=note;
+  review.innerHTML=`<div class="flex spread reviewHead">
+      <h2 class="flex" id="reviewTitle">${icon('light',23)}AI 寫作檢查</h2>
+      <span>${tag}</span>
+    </div>
+    <div class="checkLines">
+      <div><b>原文片段</b><span lang="en">${from}</span></div>
+      <div><b>建議寫法</b><span lang="en">${to}</span></div>
+    </div>
+    <p>${why}</p>
+    <div class="flex spread reviewFoot">
+      <small>AI 依本篇預先分析 · 非官方評語</small><button class="source" id="findPassage" hidden>回看原句 ${icon('book',16)}</button>
+    </div>`;
+  const row=Array.from(document.querySelectorAll('#typedView p')).find(n=>n.textContent.toLowerCase().includes(from.toLowerCase()));
+  if(!row)return;
+  $('#findPassage').hidden=false;
+  $('#findPassage').onclick=()=>{
+    readingMode(p,'typed');
+    const walk=document.createTreeWalker(row,NodeFilter.SHOW_TEXT);
+    let start=row.textContent.toLowerCase().indexOf(from.toLowerCase()),stop=start+from.length;
+    const range=new Range();
+    for(let n=walk.nextNode();n;n=walk.nextNode()){
+      if(start>=0&&start<n.length)range.setStart(n,start);
+      if(stop<=n.length){range.setEnd(n,stop);break}
+      start-=n.length;
+      stop-=n.length;
+    }
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    window.scrollBy(0,range.getBoundingClientRect().top-window.innerHeight*.35);
+  };
+}
+function texts(){
+  return transcripts??=(personal?window.localTexts:read('transcripts',{}))||{};
+}
+function termMatcher(e,j){
+  const word=e.words[j][0];
+  const escaped=word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replaceAll(' ','\\s+').replaceAll('-', '[-‑– ]');
+  const pattern=escaped.replace(/indispensable/i,'indispens[ai]ble')
+    .replace(/^responsibility$/i,'responsibilit(?:y|ies)').replace(/^merchandise$/i,'merchandises?')
+    .replace(/^irreplaceable$/i,'(?:ir|un)replaceable').replace(/^get(?=\\s)/i,'g[eo]t');
+  return new RegExp('\\b(?:'+pattern+')\\b','gi');
+}
+function markTranscript(p,str){
+  // Only insert text nodes from the private file. Buttons are created locally.
+  const container=document.createDocumentFragment();
+  for(const line of str.trim().split(/\r?\n+/)){
+    const row=document.createElement('p');
+    const matches=p.e.words.flatMap((w,j)=>Array.from(line.matchAll(termMatcher(p.e,j)),m=>({j,start:m.index,word:m[0]})));
+    let pos=0;
+    for(const m of matches.sort((a,b)=>a.start-b.start)){
+      if(m.start<pos)continue;
+      row.append(line.slice(pos,m.start));
+      const btn=document.createElement('button');
+      btn.className='term';
+      btn.dataset.term=p.key+'-'+m.j;
+      btn.disabled=!marked;
+      btn.setAttribute('aria-haspopup','dialog');
+      btn.textContent=m.word;
+      row.append(btn);
+      pos=m.start+m.word.length;
+    }
+    row.append(line.slice(pos));
+    container.append(row);
+  }
+  return container;
+}
+function readingMode(p,kind){
+  const typed=kind==='typed';
+  $('#typedView').hidden=!typed;
+  $('#original').hidden=typed || !$('#original').childElementCount;
+  $('#scanMissing').hidden=typed || !!$('#original').childElementCount;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===kind));
+}
+function setupText(p){
+  const str=texts()[p.id];
+  const view=$('#typedView');
+  if(str){
+    view.replaceChildren(markTranscript(p,str));
+    const caption=document.createElement('div');
+    caption.className='transcriptNote';
+    caption.textContent=`轉錄自手寫原卷 · ${count(str)} words · 保留考生用字，疑義請對照原卷`;
+    view.prepend(caption);
+  }
+  const btns=document.querySelectorAll('[data-view]');
+  for(const b of btns)b.onclick=()=>{
+    save('viewMode',b.dataset.view);
+    readingMode(p,b.dataset.view);
+  };
+  readingMode(p,str?read('viewMode','typed'):'hand');
+  if(personal)return;
+  $('#textStatus').textContent=`打字稿 ${Object.keys(texts()).length} / 108 篇`;
+  $('#forgetText').hidden=!Object.keys(texts()).length;
+  $('#forgetText').onclick=()=>{
+    if(!confirm('清除這個瀏覽器內匯入的打字稿？原卷、收藏與練習草稿會保留。'))return;
+    transcripts={};
+    save('transcripts',{});
+    save('viewMode','hand');
+    renderReading();
+  };
+  $('#pickText').onchange=async ev=>{
+    const file=ev.target.files[0];
+    if(!file)return;
+    ev.target.value='';
+    try{
+      if(file.size>1400000)throw Error();
+      const parsed=JSON.parse(await file.text());
+      if(parsed.format!=='inkread-transcripts-v1'||!Object.keys(parsed.essays).length)throw Error();
+      for(const [id,v] of Object.entries(parsed.essays)){
+        if(!Object.hasOwn(official,id)||typeof v!=='string'||v.length>10000||count(v)<80)throw Error();
+      }
+      transcripts={...texts(),...parsed.essays};
+      const stored=save('transcripts',transcripts);
+      save('viewMode','typed');
+      if(page.id)renderReading();
+      notify(stored?`已載入 ${Object.keys(parsed.essays).length} 篇打字稿`:'打字稿暫存至關閉本頁');
+    }catch{notify('無法辨識，請選擇「官方佳作打字稿.json」。')}
   };
 }

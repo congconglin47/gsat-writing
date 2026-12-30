@@ -320,3 +320,40 @@ body:has(dialog[open]){overflow:hidden}
   .enlarged .facsimile{width:235%}
 }
 @media(max-width:410px){.switchMode svg{display:none}}
+.formatLine{flex-wrap:wrap;gap:12px;margin:21px 0 16px}
+.formatGroup{gap:3px;background:var(--soft);padding:4px;border-radius:11px;border:1px solid var(--line)}
+.formatGroup button{font-size:.96rem;font-weight:600;color:var(--muted);height:37px;padding:0 14px;border-radius:8px}
+.formatGroup [aria-pressed=true],.formatGroup [aria-pressed=true]:not(:disabled):hover{background:var(--green);color:var(--surface)}
+.formatLine .source,.reviewFoot .source,.fileRow .source{margin:0}
+.transcriptNote{font:400 .89rem/1.65 'Segoe UI',system-ui,sans-serif;color:var(--muted);margin:0 0 18px}
+#typedView p{line-height:1.83;white-space:pre-wrap}
+#typedView p::selection,#typedView p *::selection{color:#18270d;background:#ffe096}
+.needFile{display:grid;justify-items:start;gap:14px;font:400 1rem/1.8 var(--body);color:var(--muted);padding:17px 0}
+.guideLinks{border-top:1px solid var(--line);padding-top:16px;gap:9px 15px;flex-wrap:wrap}
+.guideLinks a{font-size:.925rem;font-weight:600}
+.guideLinks button{color:var(--blue);font-weight:500;border-bottom:1px solid #689be455}
+.guideLinks button:hover{border-bottom-color:currentColor}
+#scanTools{background:none;padding:0;border:none;margin:18px 0 9px}
+#scanTools summary{font-size:.9rem;color:var(--muted);cursor:pointer}
+#scanTools .fileRow{margin:9px 0;flex-wrap:wrap}
+#scanTools .muted{margin:12px 0}
+#review,#glossary{scroll-margin-top:18px}
+#review{padding:26px 4.6%}
+.reviewHead span{font-size:.88rem;font-weight:600;color:var(--green);background:var(--mint);border-radius:7px;padding:3px 10px}
+.checkLines{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 14px}
+.checkLines div{padding:14px 18px;border-radius:11px;background:var(--soft);line-height:1.6;overflow-wrap:anywhere;font-size:1.1rem}
+.checkLines div+div{background:var(--mint);color:var(--strong)}
+.checkLines b{display:block;font-size:.85rem;margin-bottom:4px;color:var(--muted)}
+.checkLines div+div b{color:var(--green)}
+#review p{line-height:1.85}
+.reviewFoot{margin-top:14px;flex-wrap:wrap;gap:8px}
+@media(max-width:660px){
+  .checkLines{grid-template-columns:1fr;gap:7px}
+  .formatGroup button{font-size:.9rem;gap:5px;padding:0 10px}
+  .formatLine{gap:8px; margin-top:16px}
+  .formatLine .source{font-size:.85rem;gap:3px}
+  #review{padding:19px 5%}
+  .reviewHead span{font-size:.8rem}
+  .guideIntro{line-height:1.75}
+}
+@media(max-width:435px){.formatLine svg{display:none}.formatGroup button{padding:0 9px}.formatLine .source{font-size:.83rem}}
