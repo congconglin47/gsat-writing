@@ -67,9 +67,16 @@ h1{font-size:clamp(1.6rem,2.46vw,2.15rem);letter-spacing:.032em;font-weight:700;
 #prompt{padding:23px 32px;margin-top:16px}
 #prompt a,.source{color:var(--green);font-weight:600;font-size:.92rem}
 #prompt a:hover,.source:hover{text-decoration:underline}
-.require,.muted{color:var(--muted);font-size:.925rem;margin:8px 0 16px}
+.muted{color:var(--muted);font-size:.925rem;margin:8px 0 16px}
 #prompt p{display:flex;gap:14px;margin-bottom:12px}
 #prompt p b{white-space:nowrap}
+.examHeading{flex-wrap:wrap}
+.examHeading small,.writingNotes small{font-weight:500;margin-left:5px}
+.examInstructions{display:flex;gap:14px;padding:11px 15px;margin:16px 0;background:var(--mint);border-radius:9px;line-height:1.75}
+.examInstructions ol{margin:0;padding-left:1.3em}
+.examInstructions strong,.examPrompt strong{color:var(--strong);flex:none}
+#prompt .examPrompt{font-size:1.0625rem;line-height:1.95;margin:0 0 18px;line-break:strict}
+.writingNotes{font-size:1.05rem;margin:19px 0 12px;padding-top:17px;border-top:1px solid var(--line)}
 .questionArt{margin:0 0 19px}
 .questionArt>button{width:100%;background:white;border:1px solid var(--line);padding:8px;border-radius:10px;cursor:zoom-in}
 .questionArt img{display:block;width:100%;max-height:385px;object-fit:contain}
@@ -224,6 +231,9 @@ body:has(dialog[open]){overflow:hidden}
   .sizes{top:40px}
   .heading h2{font-size:1.64rem}
   article,#practice,#glossary,#prompt{padding:20px 5%}
+  .examInstructions,#prompt .examPrompt{display:block;font-size:1rem;line-height:1.8}
+  .examInstructions strong,.examPrompt strong{display:block;margin-bottom:3px}
+  .examHeading h2{font-size:1.1rem}
   article{padding-top:5px}
   .star{margin-top:-3px}
   .meta{font-size:.81rem;gap:8px;margin:10px 0 16px}

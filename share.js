@@ -59,7 +59,7 @@ async function startReading(){
       }
     };
     const script=document.createElement('script');
-    script.src='app.js?v=share1';
+    script.src='app.js?v=prompts1';
     script.onerror=()=>showError('網頁載入中斷。請確認網路後重新載入。');
     script.onload=()=>{
       if(!get('#typedView p'))return showError('佳作未能開啟，請重新載入。');

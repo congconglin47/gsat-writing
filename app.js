@@ -86,8 +86,13 @@ function renderTopic(y) {
       </div>
     </div>
     <div id="prompt" class="surface" hidden>
-      <div class="flex spread"><h2>寫作任務</h2><a href="${pdf}" target="_blank" rel="noopener noreferrer">大考中心原題 ${icon('external',15)}</a></div>
-      <div class="require">至少 120 個英文單字 · ${y.year===106?'段落不限':'分為兩段'} · 滿分 20 分</div>
+      <div class="flex spread examHeading"><h2>英文作文 <small>占 20 分</small></h2><a href="${pdf}" target="_blank" rel="noopener noreferrer">大考中心原題 ${icon('external',15)}</a></div>
+      <div class="examInstructions">
+        <strong>說明</strong>
+        ${y.year>=111?'<span>依提示寫一篇英文作文，文長至少 120 個單詞（words）。</span>':
+          '<ol><li>依提示在「答案卷」上寫一篇英文作文。</li><li>文長至少 120 個單詞（words）。</li></ol>'}
+      </div>
+      <p class="examPrompt"><strong>提示</strong><span>${y.prompt}</span></p>
       ${questionArt[y.year]?`<figure class="questionArt">
         <button data-act="figure" aria-haspopup="dialog" aria-label="放大 ${y.year} 學年度作文題圖">
           <img src="figures/${y.year}.jpg" alt="${questionArt[y.year]}" loading="lazy">
@@ -96,6 +101,7 @@ function renderTopic(y) {
           <button data-act="figure">${icon('search',15)}放大題圖</button>
         </figcaption>
       </figure>`:''}
+      <h3 class="writingNotes">寫作重點 <small>墨讀整理</small></h3>
       <p><b>${y.year===106?'情節':'第一段'}</b><span>${y.one}</span></p>
       <p><b>${y.year===106?'結局':'第二段'}</b><span>${y.two}</span></p>
       <a href="${source}" target="_blank" rel="noopener noreferrer">查看大考中心選出的 ${y.num} 篇考生佳作 ${icon('external',15)}</a>
