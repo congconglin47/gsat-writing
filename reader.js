@@ -40,7 +40,10 @@ function guideArticle({e,key,i,y}) {
       <div id="original" hidden></div>
       <div id="scanMissing" class="needFile" hidden>點選上方「開啟原卷 PDF」閱讀原卷。也可以匯入檔案，在這裡直接點選藍色標註。<button class="smallBtn" data-load-scan>載入手寫原卷</button></div>
     </div>
-    <div class="guideLinks flex"><a href="#glossary" data-gloss>單字與片語</a>${e.words.map((w,j)=>`<button lang="en" data-term="${key}-${j}" aria-haspopup="dialog">${w[0]}</button>`).join('')}</div>
+    <div class="guideLinks flex spread">
+      <a href="#glossary" data-gloss>${icon('book',17)}查看文末詞彙解析 ${icon('down',15)}</a>
+      <button data-act="readingTop">回到篇首 ${icon('down',15)}</button>
+    </div>
     <details id="scanTools" ${personal?'hidden':''}>
       <summary>管理本機原卷與打字稿</summary>
       <p class="muted" id="scanStatus" role="status">選取大考中心原始 PDF、本機閱讀版 JPG 或配套打字稿。只需匯入一次，換裝置或清除瀏覽器資料後需重新載入。</p>
@@ -132,7 +135,8 @@ async function previewScan(p){
     const areas=e.boxes.map(([x,r,cy,h],j)=>
       `<button class="term region" ${marked?'':'disabled'} aria-label="查詢 ${e.words[j][0]}" title="${e.words[j][0]}" aria-haspopup="dialog" data-term="${key}-${j}" style="left:${x/5}%;width:${(r-x)/5}%;top:${(cy-h/2)*100/e.height}%;height:${h*100/e.height}%"></button>`
     ).join('');
-    holder.innerHTML=`<div class="originalHead flex spread"><span>考生手寫原卷</span>
+    holder.innerHTML=`<div class="originalHead flex spread">
+      ${vocabButton(e)}
       <button class="source" id="zoomScan" aria-pressed="false">${icon('search',16)}放大原卷</button></div>
       <div class="paperView" tabindex="0" aria-label="手寫原卷，可捲動查看"><div class="facsimile">${areas}</div></div>`;
     holder.querySelector('.facsimile').prepend(sheet);
@@ -271,23 +275,38 @@ function showReview(p){
 function texts(){
   return transcripts??=(personal?window.localTexts:read('transcripts',{}))||{};
 }
+function vocabButton(e){
+  return `<button class="openVocab" data-act="quickVocab" aria-haspopup="dialog">${icon('cards',17)}本篇查詞 · ${e.words.length}</button>`;
+}
 function termMatcher(e,j){
-  const word=e.words[j][0];
-  const escaped=word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replaceAll(' ','\\s+').replaceAll('-', '[-‑– ]');
+  const [word,,,,forms]=e.words[j];
+  const escaped=(forms||[word]).map(form=>form.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+    .replaceAll(' ','\\s+').replaceAll('-', '[-‑– ]')).join('|');
   const pattern=escaped.replace(/indispensable/i,'indispens[ai]ble')
     .replace(/^responsibility$/i,'responsibilit(?:y|ies)').replace(/^merchandise$/i,'merchandises?')
     .replace(/^irreplaceable$/i,'(?:ir|un)replaceable').replace(/^get(?=\\s)/i,'g[eo]t');
   return new RegExp('\\b(?:'+pattern+')\\b','gi');
+}
+function termMatches(e,line){
+  // Earlier entries take priority over overlapping matches. The four original
+  // IDs also identify saved words and the blue areas on the scanned page.
+  const picked=[];
+  e.words.forEach((w,j)=>{
+    for(const m of line.matchAll(termMatcher(e,j))){
+      const start=m.index,end=start+m[0].length;
+      if(picked.some(t=>t.start<end && t.end>start))continue;
+      picked.push({j,start,end,word:m[0]});
+    }
+  });
+  return picked.sort((a,b)=>a.start-b.start);
 }
 function markTranscript(p,str){
   // Only insert text nodes from the private file. Buttons are created locally.
   const container=document.createDocumentFragment();
   for(const line of str.trim().split(/\r?\n+/)){
     const row=document.createElement('p');
-    const matches=p.e.words.flatMap((w,j)=>Array.from(line.matchAll(termMatcher(p.e,j)),m=>({j,start:m.index,word:m[0]})));
     let pos=0;
-    for(const m of matches.sort((a,b)=>a.start-b.start)){
-      if(m.start<pos)continue;
+    for(const m of termMatches(p.e,line)){
       row.append(line.slice(pos,m.start));
       const btn=document.createElement('button');
       btn.className='term';
@@ -296,7 +315,7 @@ function markTranscript(p,str){
       btn.setAttribute('aria-haspopup','dialog');
       btn.textContent=m.word;
       row.append(btn);
-      pos=m.start+m.word.length;
+      pos=m.end;
     }
     row.append(line.slice(pos));
     container.append(row);
@@ -317,8 +336,9 @@ function setupText(p){
   if(str){
     view.replaceChildren(markTranscript(p,str));
     const caption=document.createElement('div');
-    caption.className='transcriptNote';
-    caption.textContent=`轉錄自手寫原卷 · ${count(str)} words · 保留考生用字，疑義請對照原卷`;
+    caption.className='transcriptNote flex spread';
+    caption.lang='zh-Hant';
+    caption.innerHTML=`<span>手寫轉錄 · ${count(str)} words · 疑義請對照原卷</span>${vocabButton(p.e)}`;
     view.prepend(caption);
   }
   const btns=document.querySelectorAll('[data-view]');

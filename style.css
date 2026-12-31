@@ -341,8 +341,48 @@ body:has(dialog[open]){overflow:hidden}
 .needFile{display:grid;justify-items:start;gap:14px;font:400 1rem/1.8 var(--body);color:var(--muted);padding:17px 0}
 .guideLinks{border-top:1px solid var(--line);padding-top:16px;gap:9px 15px;flex-wrap:wrap}
 .guideLinks a{font-size:.925rem;font-weight:600}
-.guideLinks button{color:var(--blue);font-weight:500;border-bottom:1px solid #689be455}
-.guideLinks button:hover{border-bottom-color:currentColor}
+.guideLinks button{color:var(--green);font-size:.925rem;font-weight:600}
+.guideLinks button svg{transform:rotate(180deg)}
+.transcriptNote{gap:6px 12px;flex-wrap:wrap}
+.originalHead{position:sticky;top:0;background:var(--surface);z-index:1;padding:8px 0;flex-wrap:wrap}
+.openVocab{font-size:.9rem;color:var(--blue);font-weight:600;min-height:36px;padding:5px 11px;border-radius:8px;background:#5183e512}
+.originalHead .openVocab{font-weight:600}
+.term.foundTerm,.plain .term.foundTerm{background:var(--pale);box-shadow:0 0 0 3px var(--gold);color:var(--blue)}
+.vocabTools{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:9px 0;background:var(--surface)}
+#glossary .vocabTools{position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+#glossary .sectionTitle{padding-bottom:7px;flex-wrap:wrap}
+.vocabTools .searchBox{flex:1 1 245px;min-width:0;padding:8px 12px;font-size:1rem}
+.vocabTabs{gap:3px;flex-wrap:wrap}
+.vocabTabs button{color:var(--muted);font-size:.92rem;min-height:36px;padding:5px 11px;border-radius:8px}
+.vocabTabs button[aria-pressed=true]{color:var(--strong);background:var(--mint);font-weight:600}
+.vocabTabs button:hover{color:var(--strong)}
+.matchCount,.inflection{display:block}
+.matchCount{padding:9px 0}
+.inflection{margin-top:5px}
+.inflection span{color:var(--blue)}
+.vocabEmpty{color:var(--muted);padding:20px 0}
+.vocabList .wordRow{padding-block:17px;scroll-margin-top:118px}
+.wordRow>div,.wordLine strong,.definition h2{min-width:0;overflow-wrap:anywhere}
+.wordLine strong{line-height:1.4}
+.toText.source{font-size:.87rem;gap:5px;min-height:29px}
+.quickVocab{width:min(650px,94vw);max-height:87dvh}
+.quickVocab .panelHead{padding-bottom:8px}
+.definitionActions{flex-wrap:wrap}
+.inContext{margin:16px 0 4px}
+.inContext p,.sample p{font:1.04rem/1.7 var(--body);margin-top:4px;overflow-wrap:anywhere}
+.definition .sample{margin:14px 0 20px;padding:12px 16px}
+@media(max-width:660px){
+  .vocabTabs{width:100%;justify-content:space-between}
+  .vocabTabs button{flex:auto;padding:6px 5px}
+  .vocabTools{gap:6px;padding-block:7px}
+  .wordLine{gap:6px 10px}
+  .wordLine>span{flex-basis:100%}
+  .wordRow .wordLine strong{font-size:1.15rem}
+  .wordRow p{font-size:1.03rem}
+  .transcriptNote{font-size:.84rem}
+  .originalHead{margin:10px 0 4px}
+}
+@media(max-height:520px){#glossary .vocabTools{position:static}}
 #scanTools{background:none;padding:0;border:none;margin:18px 0 9px}
 #scanTools summary{font-size:.9rem;color:var(--muted);cursor:pointer}
 #scanTools .fileRow{margin:9px 0;flex-wrap:wrap}

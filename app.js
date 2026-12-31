@@ -121,7 +121,8 @@ function renderReading() {
     ${guideArticle(page)}`;
   initGuide(page);
   setFont();setMarked();setStar();
-  $('#glossary').innerHTML=`<div class="flex sectionTitle"><h2 id="glossTitle" class="flex">${icon('book',23)}重點單字與片語</h2><small>${e.words.length} 個</small></div>`+e.words.map((w,j)=>wordRow(`${key}-${j}`)).join('');
+  $('#glossary').innerHTML=`<div class="flex sectionTitle"><h2 id="glossTitle" class="flex">${icon('book',23)}重點單字與片語</h2><small>${e.words.length} 組</small></div>`+vocabList();
+  initVocabList($('#glossary'));
   renderPractice();
 }
 function setStar() {
@@ -153,13 +154,87 @@ function exampleLine([term,,,sentence]) {
   if(i<0)return sentence;
   return sentence.slice(0,i)+'<strong class="usage">'+sentence.slice(i,i+term.length)+'</strong>'+sentence.slice(i+term.length);
 }
-function wordRow(id,origin=false) {
+function wordForm([head,,,,forms]){
+  const other=forms?.filter(form=>form.toLowerCase()!==head.toLowerCase());
+  return other?.length?`<small class="inflection">文中用法 <span lang="en">${other.join('、')}</span></small>`:'';
+}
+function wordRow(id,origin=false,quick=false) {
   const {y,key,w}=terms.get(id);
-  return `<div class="wordRow" id="${origin?'saved':'word'}-${id}"><div>
+  const back=typedTerm(id)?`<button class="source toText" data-act="toText" data-id="${id}" aria-label="回看 ${w[0]} 的原文">${icon('book',15)}回看原文</button>`:'';
+  return `<div class="wordRow" data-word="${id}" id="${origin?'saved':quick?'quick':'word'}-${id}"><div>
     <div class="wordLine flex"><strong lang="en">${w[0]}</strong><em>${w[1]}</em><span>${w[2]}</span></div>
+    ${wordForm(w)}
     <p lang="en">${exampleLine(w)}</p>
-    ${origin?`<button class="source" data-go="${key}" data-anchor="${id}">${y.year} 學年度 · ${terms.get(id).e.title}</button>`:''}
+    ${origin?`<button class="source" data-go="${key}" data-anchor="${id}">${y.year} 學年度 · ${terms.get(id).e.title}</button>`:back}
   </div>${wordStar(id)}</div>`;
+}
+function vocabList(quick=false){
+  const {e,key}=page;
+  const ids=e.order.map(i=>key+'-'+i);
+  return `<div class="vocabList">
+    <div class="vocabTools">
+      <label class="searchBox flex">${icon('search',18)}<input type="search" autocomplete="off" placeholder="搜尋本篇英文、變化形或中文" aria-label="搜尋本篇詞彙"></label>
+      <div class="vocabTabs flex" role="group" aria-label="篩選詞彙">
+        <button data-filter="all" aria-pressed="true">全部</button>
+        <button data-filter="word" aria-pressed="false">單字</button>
+        <button data-filter="phrase" aria-pressed="false">片語</button>
+        <button data-filter="saved" aria-pressed="false">已收藏</button>
+      </div>
+    </div>
+    <small class="matchCount" role="status"></small>
+    ${ids.map(id=>wordRow(id,false,quick)).join('')}
+    <p class="vocabEmpty" hidden></p>
+  </div>`;
+}
+function searchKey(s){
+  return s.toLowerCase().replace(/[’‘]/g,"'").replace(/[-‑–\s]+/g,' ').trim();
+}
+function initVocabList(root){
+  const input=root.querySelector('.vocabTools input');
+  input.oninput=()=>filterVocab(root);
+  const filters=root.querySelectorAll('[data-filter]');
+  filters.forEach(b=>b.onclick=()=>{
+    filters.forEach(item=>item.setAttribute('aria-pressed',item===b));
+    filterVocab(root);
+  });
+  filterVocab(root);
+}
+function filterVocab(root,reset=false){
+  const input=root.querySelector('.vocabTools input');
+  if(!input)return;
+  if(reset){
+    input.value='';
+    root.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',item.dataset.filter==='all'));
+  }
+  const q=searchKey(input.value);
+  const group=root.querySelector('[data-filter][aria-pressed=true]').dataset.filter;
+  const rows=root.querySelectorAll('.wordRow');
+  let n=0;
+  for(const row of rows){
+    const id=row.dataset.word;
+    const [term,,meaning,,forms=[]]=terms.get(id).w;
+    const kind=term.includes(' ')?'phrase':'word';
+    row.hidden=!(group==='all'||group===kind||(group==='saved'&&saved.has(id)))||
+      ![term,meaning,...forms].some(s=>searchKey(s).includes(q));
+    if(!row.hidden)n++;
+  }
+  root.querySelector('.matchCount').textContent=`依原文順序 · 顯示 ${n} / ${rows.length} 組`;
+  const empty=root.querySelector('.vocabEmpty');
+  empty.hidden=n!==0;
+  empty.textContent=group==='saved'&&!q?'本篇還沒有收藏。點詞彙旁的 ＋ 加入單字本。':'找不到相符的詞彙，請換個關鍵字或篩選條件。';
+}
+function typedTerm(id){
+  return document.querySelector(`#typedView [data-term="${id}"]`);
+}
+function returnToTerm(id){
+  const term=typedTerm(id);
+  if(!term)return;
+  if(modal.open)modal.close();
+  readingMode(page,'typed');
+  if(marked)term.focus({preventScroll:true});
+  term.scrollIntoView({block:'center'});
+  term.classList.add('foundTerm');
+  setTimeout(()=>term.classList.remove('foundTerm'),2500);
 }
 function renderPractice() {
   const k='draft.'+page.key;
@@ -188,13 +263,33 @@ function openPanel(kind,title,body) {
   modal.className=kind;
   modal.showModal();
   modal.scrollTop=0;
-  modal.querySelector('input')?.focus();
+  if(kind!=='quickVocab')modal.querySelector('input')?.focus();
 }
-function explain(id) {
+function explain(id,origin) {
   const {w}=terms.get(id);
+  const term=origin.closest('#typedView')?origin:typedTerm(id);
   openPanel('definition',w[0],`<div class="wordLine flex"><em>${w[1]}</em>${w[2]}</div>
-    <div class="sample"><p lang="en">${exampleLine(w)}</p></div>
-    <div class="flex spread">${wordStar(id,true)}<button class="source" data-act="lookup" data-id="${id}">查看文末詞彙</button></div>`);
+    ${wordForm(w)}
+    ${term?'<div class="inContext"><small>佳作原文</small><p lang="en"></p></div>':''}
+    <div class="sample"><small>例句</small><p lang="en">${exampleLine(w)}</p></div>
+    <div class="flex spread definitionActions">${wordStar(id,true)}<button class="source" data-act="lookup" data-id="${id}">查看文末詞彙</button></div>`);
+  if(term)showContext(term,modal.querySelector('.inContext p'));
+}
+function showContext(term,dest){
+  const row=term.closest('p');
+  const str=row.textContent;
+  const range=document.createRange();
+  range.selectNodeContents(row);
+  range.setEndBefore(term);
+  const start=range.toString().length,end=start+term.textContent.length;
+  let left=str.slice(0,start).split(/(?<=[.!?])\s+/).pop();
+  let right=str.slice(end).split(/(?<=[.!?])\s+/)[0];
+  if(left.length>116)left='… '+left.slice(-115).replace(/^\S*\s/,'');
+  if(right.length>116)right=right.slice(0,115).replace(/\s\S*$/,'')+' …';
+  const highlight=document.createElement('strong');
+  highlight.className='usage';
+  highlight.textContent=term.textContent;
+  dest.append(left,highlight,right);
 }
 function result(p) {
   return `<button class="result flex" data-go="${p.key}"><span><small>${p.y.year} 學年度 · ${p.y.topic} · ${p.e.style}</small><strong>${p.e.title}</strong></span>${icon('next',17)}</button>`;
@@ -221,6 +316,7 @@ function showResults() {
 function scrollToWord(id) {
   const el=document.getElementById('word-'+id);
   if(!el)return;
+  if(el.hidden)filterVocab($('#glossary'),true);
   el.scrollIntoView({block:'center'});
   el.classList.add('focusWord');
   setTimeout(()=>el.classList.remove('focusWord'),2200);
@@ -268,21 +364,35 @@ document.addEventListener('click',async ev=>{
   if(!b)return;
   const {act,term,go,size:pick,save:id,anchor}=b.dataset;
   if(go)return navigate(go,anchor,true,Boolean(b.closest('.tabs')));
-  if(term)return explain(term);
+  if(term)return explain(term,b);
   if(pick!==undefined){size=+pick;save('size',size);setFont();sizeBox(false);$('.sizeBtn').focus();return}
   if(id) {
     toggleSet(saved,id,'words');
-    const small=$('#word-'+id+' .wordBtn');
-    if(small)small.outerHTML=wordStar(id);
+    const fromQuick=modal.open&&mode==='quickVocab';
+    const rowId=(fromQuick?'quick-':'word-')+id;
+    for(const prefix of ['word-','quick-']){
+      const btn=document.getElementById(prefix+id)?.querySelector('.wordBtn');
+      if(btn)btn.outerHTML=wordStar(id);
+    }
+    filterVocab($('#glossary'));
+    if(fromQuick)filterVocab(modal);
     if(modal.open&&mode==='definition') {
       $('.addBtn').outerHTML=wordStar(id,true);
       $('.addBtn').focus();
     } else if(modal.open&&mode==='notebook') showResults();
-    else if(small)$('#word-'+id+' .wordBtn').focus({preventScroll:true});
+    else {
+      const row=document.getElementById(rowId);
+      (row?.hidden?row.closest('.vocabList').querySelector('[aria-pressed=true]'):row?.querySelector('.wordBtn'))?.focus({preventScroll:true});
+    }
     return;
   }
   switch(act){
     case 'close': modal.close();break;
+    case 'quickVocab':
+      openPanel('quickVocab','本篇查詞',vocabList(true));
+      initVocabList(modal);break;
+    case 'toText': returnToTerm(b.dataset.id);break;
+    case 'readingTop': $('#reading').scrollIntoView();break;
     case 'lookup': modal.close();scrollToWord(b.dataset.id);break;
     case 'contents':openPanel('contents',page.y.year+' 學年度佳作目錄',pages.filter(p=>p.y===page.y).map(result).join(''));break;
     case 'home': window.scrollTo(0,0);break;
